@@ -1,0 +1,59 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      EDGE_SHARED_TOKEN: ${EDGE_SHARED_TOKEN:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  edge-node-1:
+    build: ./edge-node
+    environment:
+      NODE_ID: edge-node-1
+      DATA_DIR: /data/indian-ecommerce
+      CENTRAL_API_URL: http://backend:8000
+      EDGE_SHARED_TOKEN: ${EDGE_SHARED_TOKEN:-}
+      PARTITION_INDEX: "0"
+      PARTITION_COUNT: "2"
+      HEARTBEAT_SECONDS: "5"
+      PLAYBACK_SECONDS: "5"
+    volumes:
+      - ./data/indian-ecommerce:/data/indian-ecommerce:ro
+    ports:
+      - "8101:8100"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  edge-node-2:
+    build: ./edge-node
+    environment:
+      NODE_ID: edge-node-2
+      DATA_DIR: /data/indian-ecommerce
+      CENTRAL_API_URL: http://backend:8000
+      EDGE_SHARED_TOKEN: ${EDGE_SHARED_TOKEN:-}
+      PARTITION_INDEX: "1"
+      PARTITION_COUNT: "2"
+      HEARTBEAT_SECONDS: "5"
+      PLAYBACK_SECONDS: "5"
+    volumes:
+      - ./data/indian-ecommerce:/data/indian-ecommerce:ro
+    ports:
+      - "8102:8100"
+    depends_on:
+      backend:
+        condition: service_healthy

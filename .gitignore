@@ -1,0 +1,6 @@
+data/indian-ecommerce/*.csv
+data/indian-ecommerce/*.zip
+.env
+__pycache__/
+*.py[cod]
+.venv/

@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: retailsphere-backend}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: backend}}
+  template:
+    metadata: {labels: {app: backend}}
+    spec:
+      containers:
+        - name: backend
+          image: retailsphere/backend:latest
+          ports: [{containerPort: 8000}]
+          livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 20}
+          readinessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: retailsphere-frontend}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: frontend}}
+  template:
+    metadata: {labels: {app: frontend}}
+    spec:
+      containers:
+        - name: frontend
+          image: retailsphere/frontend:latest
+          ports: [{containerPort: 80}]
